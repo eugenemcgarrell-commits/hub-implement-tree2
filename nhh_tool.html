@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NHH Commissioner Decision Tool — Sydney North Health Network</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root {
+  --denim:   #003D69;
+  --azure:   #4D89DB;
+  --teal:    #007573;
+  --sky:     #70C3CF;
+  --cobalt:  #196BAC;
+  --coral:   #F58A64;
+  --coral-d: #B84D2E;
+  --apple:   #A7D48E;
+  --citrus:  #C9A80A;
+  --grey:    #DCE5EC;
+  --grey-d:  #8FA5B8;
+  --white:   #FFFFFF;
+  --off:     #F4F7FA;
+  --sage:    #3D6B55;
+  --sage-l:  #EAF2EC;
+  --red:     #C0392B;
+  --red-l:   #FDECEA;
+
+  --fw-phase-abcd:   var(--teal);
+  --fw-phase-eric:   var(--sage);
+  --fw-phase-proctor:var(--denim);
+  --fw-phase-tzs:    var(--coral-d);
+  --fw-phase-mile:   var(--citrus);
+  --fw-phase-launch: #534AB7;
+
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow: 0 2px 12px rgba(0,61,105,0.10);
+  --shadow-lg: 0 8px 32px rgba(0,61,105,0.14);
+  --transition: all 0.22s cubic-bezier(0.4,0,0.2,1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--off);
+  color: var(--denim);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── TOP HEADER ── */
+.header {
+  background: var(--denim);
+  padding: 0 28px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.18);
+}
+
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.header-logo {
+  background: var(--azure);
+  border-radius: 6px;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'DM Serif Display', serif;
+  font-size: 18px;
+  color: white;
+  letter-spacing: -1px;
+}
+
+.header-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--grey);
+  line-height: 1.3;
+}
+
+.header-title strong {
+  display: block;
+  font-size: 15px;
+  color: white;
+  font-weight: 600;
+}
+
+.header-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  max-width: 420px;
+}
+
+.progress-bar-wrap {
+  flex: 1;
+  height: 5px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: var(--sky);
+  border-radius: 3px;
+  transition: width 0.4s cubic-bezier(0.4,0,0.2,1);
+}
+
+.progress-label {
+  font-size: 12px;
+  color: var(--sky);
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-ghost {
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.2);
+  color: white;
+  border-radius: var(--radius-sm);
+  padding: 6px 14px;
+  font-size: 13px;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.btn-ghost:hover { background: rgba(255,255,255,0.2); }
+
+/* ── LAYOUT ── */
+.layout {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  height: calc(100vh - 58px);
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 260px;
+  flex-shrink: 0;
+  background: var(--denim);
+  overflow-y: auto;
+  padding: 20px 0 40px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,0.15) transparent;
+}
+
+.sidebar-section {
+  padding: 0 16px;
+  margin-bottom: 8px;
+}
+
+.sidebar-heading {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--grey-d);
+  padding: 12px 16px 6px;
+}
+
+.phase-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 16px;
+  cursor: pointer;
+  border-radius: 0;
+  transition: var(--transition);
+  border-left: 3px solid transparent;
+  position: relative;
+}
+
+.phase-item:hover { background: rgba(255,255,255,0.06); }
+
+.phase-item.active {
+  background: rgba(255,255,255,0.1);
+  border-left-color: var(--sky);
+}
+
+.phase-item.completed .phase-dot::after {
+  content: '✓';
+  font-size: 9px;
+  color: white;
+}
+
+.phase-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: white;
+  margin-top: 1px;
+}
+
+.phase-dot.dot-teal    { background: var(--teal); }
+.phase-dot.dot-sage    { background: var(--sage); }
+.phase-dot.dot-coral   { background: var(--coral-d); }
+.phase-dot.dot-purple  { background: #534AB7; }
+.phase-dot.dot-amber   { background: var(--citrus); }
+.phase-dot.dot-grey    { background: var(--grey-d); }
+.phase-dot.dot-green   { background: #2E7D32; }
+.phase-dot.completed   { background: var(--teal) !important; }
+
+.phase-info { flex: 1; min-width: 0; }
+
+.phase-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.85);
+  line-height: 1.3;
+}
+
+.phase-item.active .phase-name { color: white; }
+
+.phase-tag {
+  font-size: 10px;
+  color: var(--grey-d);
+  margin-top: 2px;
+}
+
+.phase-steps-count {
+  font-size: 11px;
+  color: var(--grey-d);
+  margin-top: 4px;
+}
+
+/* ── MAIN CONTENT ── */
+.main {
+  flex: 1;
+  overflow-y: auto;
+  padding: 32px;
+  max-width: 820px;
+  scrollbar-width: thin;
+}
+
+/* Phase indicator */
+.step-phase-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 100px;
+  margin-bottom: 16px;
+  color: white;
+}
+
+/* Step card */
+.step-card {
+  background: white;
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  padding: 32px;
+  margin-bottom: 20px;
+  border-top: 4px solid var(--teal);
+  animation: slideUp 0.25s ease;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.step-card.fw-teal    { border-top-color: var(--teal); }
+.step-card.fw-eric    { border-top-color: var(--sage); }
+.step-card.fw-proctor { border-top-color: var(--denim); }
+.step-card.fw-tzs     { border-top-color: var(--coral-d); }
+.step-card.fw-purple  { border-top-color: #534AB7; }
+.step-card.fw-amber   { border-top-color: var(--citrus); }
+.step-card.fw-green   { border-top-color: #2E7D32; }
+
+.step-number {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--grey-d);
+  margin-bottom: 8px;
+}
+
+.step-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 26px;
+  color: var(--denim);
+  line-height: 1.25;
+  margin-bottom: 8px;
+}
+
+.step-subtitle {
+  font-size: 15px;
+  color: #4A6580;
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+
+/* Framework badge */
+.fw-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 4px;
+  margin-bottom: 24px;
+}
+
+/* Info callout */
+.callout {
+  border-radius: var(--radius-sm);
+  padding: 16px 18px;
+  margin-bottom: 20px;
+  border-left: 4px solid;
+}
+
+.callout-teal   { background: #E8F5F5; border-color: var(--teal); }
+.callout-eric   { background: var(--sage-l); border-color: var(--sage); }
+.callout-tzs    { background: #FEF0EA; border-color: var(--coral); }
+.callout-amber  { background: #FDF8EC; border-color: var(--citrus); }
+.callout-info   { background: #EDF3FB; border-color: var(--azure); }
+.callout-red    { background: var(--red-l); border-color: var(--red); }
+
+.callout-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.callout p {
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--denim);
+}
+
+/* Checklist */
+.checklist {
+  list-style: none;
+  margin-bottom: 24px;
+}
+
+.check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--grey);
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.check-item:last-child { border-bottom: none; }
+.check-item:hover { background: var(--off); margin: 0 -8px; padding: 10px 8px; border-radius: 6px; }
+
+.check-box {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--grey-d);
+  border-radius: 4px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition);
+}
+
+.check-item.checked .check-box {
+  background: var(--teal);
+  border-color: var(--teal);
+}
+
+.check-item.checked .check-box::after {
+  content: '';
+  width: 10px;
+  height: 6px;
+  border-left: 2px solid white;
+  border-bottom: 2px solid white;
+  transform: rotate(-45deg) translateY(-2px);
+  display: block;
+}
+
+.check-item.checked .check-label {
+  color: var(--grey-d);
+  text-decoration: line-through;
+}
+
+.check-label {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--denim);
+  flex: 1;
+}
+
+/* Notes field */
+.notes-wrap { margin-bottom: 24px; }
+
+.notes-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--grey-d);
+  margin-bottom: 8px;
+  display: block;
+}
+
+.notes-field {
+  width: 100%;
+  min-height: 80px;
+  border: 1.5px solid var(--grey);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  color: var(--denim);
+  background: var(--off);
+  resize: vertical;
+  transition: var(--transition);
+  line-height: 1.5;
+}
+
+.notes-field:focus {
+  outline: none;
+  border-color: var(--azure);
+  background: white;
+  box-shadow: 0 0 0 3px rgba(77,137,219,0.12);
+}
+
+/* Decision buttons */
+.decision-grid {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.decision-grid.two   { grid-template-columns: 1fr 1fr; }
+.decision-grid.three { grid-template-columns: 1fr 1fr 1fr; }
+.decision-grid.one   { grid-template-columns: 1fr; }
+
+.decision-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 16px 18px;
+  border: 2px solid;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: var(--transition);
+  font-family: 'DM Sans', sans-serif;
+  text-align: left;
+  background: white;
+}
+
+.decision-btn:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+
+.decision-btn.yes    { border-color: var(--teal);    color: var(--teal); }
+.decision-btn.no     { border-color: var(--red);     color: var(--red); }
+.decision-btn.pivot  { border-color: var(--citrus);  color: var(--citrus); }
+.decision-btn.scale  { border-color: #2E7D32;        color: #2E7D32; }
+.decision-btn.close  { border-color: var(--red);     color: var(--red); }
+.decision-btn.next   { border-color: var(--azure);   color: var(--azure); }
+
+.decision-btn:hover.yes   { background: #E8F5F5; }
+.decision-btn:hover.no    { background: var(--red-l); }
+.decision-btn:hover.pivot { background: #FDF8EC; }
+.decision-btn:hover.scale { background: #EAF2EC; }
+.decision-btn:hover.close { background: var(--red-l); }
+.decision-btn:hover.next  { background: #EDF3FB; }
+
+.decision-btn-label {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.decision-btn-desc {
+  font-size: 13px;
+  color: #4A6580;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+/* Nav buttons */
+.nav-strip {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.btn-back {
+  background: white;
+  border: 1.5px solid var(--grey);
+  color: var(--grey-d);
+  border-radius: var(--radius-sm);
+  padding: 9px 18px;
+  font-size: 14px;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.btn-back:hover { border-color: var(--denim); color: var(--denim); }
+
+.btn-continue {
+  background: var(--denim);
+  color: white;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 9px 22px;
+  font-size: 14px;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.btn-continue:hover { background: var(--cobalt); }
+.btn-continue:disabled { background: var(--grey); cursor: not-allowed; }
+
+/* Alert banners */
+.alert {
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  font-size: 14px;
+  line-height: 1.55;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin-bottom: 20px;
+}
+
+.alert-icon { font-size: 16px; flex-shrink: 0; }
+.alert-stop { background: var(--red-l); border: 1px solid #E57373; color: #7B1818; }
+.alert-warn { background: #FDF8EC; border: 1px solid var(--citrus); color: #5A4000; }
+.alert-ok   { background: var(--sage-l); border: 1px solid var(--sage); color: #1B3D27; }
+
+/* Summary report */
+.summary-section { margin-bottom: 28px; }
+
+.summary-section h3 {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--grey-d);
+  border-bottom: 1px solid var(--grey);
+  padding-bottom: 8px;
+  margin-bottom: 14px;
+}
+
+.summary-row {
+  display: flex;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--grey);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.summary-row:last-child { border-bottom: none; }
+
+.summary-step { color: var(--grey-d); width: 130px; flex-shrink: 0; }
+.summary-note { color: var(--denim); flex: 1; }
+
+.summary-outcome {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 100px;
+}
+
+.outcome-scale { background: var(--sage-l); color: var(--sage); }
+.outcome-pivot { background: #FDF8EC;       color: #5A4000; }
+.outcome-close { background: var(--red-l);  color: var(--red); }
+.outcome-ok    { background: #EDF3FB;       color: var(--cobalt); }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(0,61,105,0.15); border-radius: 3px; }
+
+/* Print */
+@media print {
+  .sidebar, .header-actions, .nav-strip, .btn-back, .btn-continue,
+  .decision-grid, .notes-field { display: none !important; }
+  .layout { height: auto; }
+  .main { max-width: 100%; }
+  .step-card { box-shadow: none; border: 1px solid var(--grey); }
+}
+
+/* Responsive */
+@media (max-width: 680px) {
+  .sidebar { display: none; }
+  .main { padding: 20px 16px; }
+  .step-title { font-size: 22px; }
+  .decision-grid.three { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-brand">
+    <div class="header-logo">NHH</div>
+    <div class="header-title">
+      <strong>Commissioner Decision Tool</strong>
+      Sydney North Health Network
+    </div>
+  </div>
+  <div class="header-progress">
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progressBar" style="width:0%"></div>
+    </div>
+    <span class="progress-label" id="progressLabel">Step 1 of 28</span>
+  </div>
+  <div class="header-actions">
+    <button class="btn-ghost" onclick="showSummary()">Summary</button>
+    <button class="btn-ghost" onclick="window.print()">Print</button>
+    <button class="btn-ghost" onclick="resetTool()" style="color:#F5A89A">Reset</button>
+  </div>
+</header>
+
+<!-- LAYOUT -->
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-heading">Phases</div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="main" id="main">
+    <!-- Content injected by JS -->
+  </main>
+
+</div>
+
+<script>
+/* ══════════════════════════════════════════════
+   DATA MODEL
+══════════════════════════════════════════════ */
+
+const FW = {
+  ABCD:    { label: 'ABCD',                color: '#007573', bg: '#E8F5F5',  badgeBg: '#007573', badgeText: '#fff' },
+  CFIR:    { label: 'CFIR',                color: '#007573', bg: '#E8F5F5',  badgeBg: '#007573', badgeText: '#fff' },
+  ERIC:    { label: 'ERIC',                color: '#3D6B55', bg: '#EAF2EC',  badgeBg: '#3D6B55', badgeText: '#fff' },
+  PROCTOR: { label: 'Proctor outcomes',    color: '#003D69', bg: '#E6EFF6',  badgeBg: '#003D69', badgeText: '#fff' },
+  TZS:     { label: 'NSW Towards Zero Suicides', color: '#B84D2E', bg: '#FEF0EA', badgeBg: '#B84D2E', badgeText: '#fff' },
+  MILE:    { label: 'All frameworks',      color: '#8B6914', bg: '#FDF8EC',  badgeBg: '#8B6914', badgeText: '#fff' },
+  LAUNCH:  { label: 'Stage 1 launch',      color: '#534AB7', bg: '#EEEDFE',  badgeBg: '#534AB7', badgeText: '#fff' },
+  DECISION:{ label: 'Decision point',      color: '#8B6914', bg: '#FDF8EC',  badgeBg: '#8B6914', badgeText: '#fff' },
+};
+
+const PHASES = [
+  {
+    id: 'pre-launch',
+    name: 'Pre-launch readiness',
+    dot: 'dot-teal',
+    tag: 'ABCD · CFIR',
+    steps: [
+      {
+        id: 'abcd-asset-map',
+        title: 'Community asset map',
+        subtitle: 'Before you design the model, you need to know what already exists in the community. ABCD requires that you start from strengths, not deficits.',
+        fw: 'ABCD',
+        type: 'checklist',
+        callout: {
+          type: 'teal',
+          label: 'ABCD principle',
+          text: 'Map all five community asset types before any service design decisions are made: People, Associations, Local institutions, Physical spaces, and Economic assets. The asset map runs alongside — not after — the needs assessment.'
+        },
+        items: [
+          'Walking interviews completed with community members',
+          'Community conversations held in existing community spaces',
+          'Local institutions inventoried (schools, councils, ACCHOs, health centres)',
+          'Individual gift mapping completed with potential peer workers',
+          'Physical space audit done — including underused venues',
+          'Economic asset scan complete — social enterprises, local employment',
+          'Asset map documented and shared with community advisory group',
+        ]
+      },
+      {
+        id: 'needs-assessment',
+        title: 'Community needs assessment',
+        subtitle: 'The needs assessment identifies gaps. It must run alongside the asset map — together they give you a complete picture of what is needed and what is already available.',
+        fw: 'ABCD',
+        type: 'checklist',
+        callout: {
+          type: 'teal',
+          label: 'What good looks like',
+          text: 'The needs assessment uses SEIFA data, health utilisation data, and community consultation. The asset map answers: what is here? The needs assessment answers: what is missing? Both must inform the prototype design.'
+        },
+        items: [
+          'SEIFA and health utilisation data gathered for the specific neighbourhood',
+          'Community consultation completed (not just desk-based data)',
+          'Existing service map complete — what already exists in the catchment?',
+          'Service gaps identified against community-expressed priorities',
+          'Needs and asset findings shared with community advisory group',
+          'Both documents used together to shape the prototype model design',
+        ]
+      },
+      {
+        id: 'advisory-group',
+        title: 'Community advisory group established',
+        subtitle: 'The community advisory group must be meeting and active before the prototype team opens — not at the same time. This is a non-negotiable ABCD requirement.',
+        fw: 'ABCD',
+        type: 'checklist',
+        callout: {
+          type: 'teal',
+          label: 'Critical timing requirement',
+          text: 'The advisory group meets at least three times before the prototype opens. Members are recruited from informal community roles — not from formal service positions. The group has genuine decision-making power, not just advisory status.'
+        },
+        items: [
+          'Advisory group members recruited from informal community networks',
+          'At least one person with lived experience in a leadership role (paid)',
+          'Group has met at least three times before the prototype opens',
+          'Asset map and needs assessment have been presented to the group',
+          'Group has shaped at least one design decision for the prototype',
+          'Clear governance: advisory group has real decision-making power',
+          'Lived experience adviser is paid — not a volunteer role',
+        ]
+      },
+      {
+        id: 'cfir-check',
+        title: 'CFIR readiness check — all 5 domains',
+        subtitle: 'Rate each of the five CFIR domains from 1 (not ready) to 5 (fully ready). Any domain below 3 requires a written action plan before the prototype can open.',
+        fw: 'CFIR',
+        type: 'decision',
+        callout: {
+          type: 'info',
+          label: 'How to rate',
+          text: 'Rate honestly. A rating of 2 is not a failure — it is information. It tells you exactly where to focus your preparation. The purpose of CFIR at this stage is to prevent implementation failure, not to confirm readiness that does not yet exist.'
+        },
+        domains: [
+          { label: 'I — The innovation', desc: 'Is the model clearly defined and testable?' },
+          { label: 'II — Outer setting',  desc: 'Does the policy and funding environment support this?' },
+          { label: 'III — Inner setting', desc: 'Is the lead organisation genuinely ready?' },
+          { label: 'IV — People involved', desc: 'Are champions in place and team composition right?' },
+          { label: 'V — Implementation process', desc: 'Is co-design planned and evaluation framework agreed?' },
+        ],
+        decisionLabel: 'Are all 5 CFIR domains rated 3 or above?',
+        choices: [
+          { type: 'yes',   label: 'Yes — all ≥ 3',    desc: 'Continue to ERIC strategy selection', target: 'eric-barriers' },
+          { type: 'no',    label: 'Not yet — some < 3', desc: 'Write action plan for each domain below 3, then re-run this check', target: 'cfir-check' },
+        ]
+      },
+    ]
+  },
+  {
+    id: 'eric-selection',
+    name: 'ERIC strategy selection',
+    dot: 'dot-sage',
+    tag: 'ERIC',
+    steps: [
+      {
+        id: 'eric-barriers',
+        title: 'Name your top 3 barriers specifically',
+        subtitle: 'Implementation failures almost always start with barriers that were never named precisely enough to be addressed. Before selecting any ERIC strategy, name each barrier with the specificity of a clinical diagnosis.',
+        fw: 'ERIC',
+        type: 'checklist',
+        callout: {
+          type: 'eric',
+          label: 'Specificity rule',
+          text: '"Engagement problems" is not a barrier. "GP practices in the catchment are not referring patients to the prototype team" is a barrier. Be as specific as possible — you cannot select the right ERIC strategy for a vague barrier.'
+        },
+        items: [
+          'Barrier 1 named specifically in writing (not just "engagement")',
+          'Barrier 2 named specifically in writing',
+          'Barrier 3 named specifically in writing',
+          'Each barrier links to a CFIR domain (which domain explains this barrier?)',
+          'Barriers shared with commissioning team and agreed',
+        ]
+      },
+      {
+        id: 'eric-clusters',
+        title: 'Match each barrier to an ERIC cluster',
+        subtitle: 'ERIC has 73 strategies in 9 clusters. Use the barrier-to-cluster mapping table in the Technical Handbook to identify which cluster fits each named barrier.',
+        fw: 'ERIC',
+        type: 'checklist',
+        callout: {
+          type: 'eric',
+          label: 'NHH priority clusters at Stage 1',
+          text: 'Cluster 1 (evaluative and iterative), Cluster 4 (stakeholder interrelationships), and Cluster 6 (engage consumers) are the highest priority at Stage 1. Cluster 9 (change infrastructure) becomes dominant at Stage 3.'
+        },
+        items: [
+          'Barrier 1 matched to the most relevant cluster (not just any cluster)',
+          'Barrier 2 matched to cluster',
+          'Barrier 3 matched to cluster',
+          'Technical Handbook barrier-to-cluster table referenced',
+        ]
+      },
+      {
+        id: 'eric-strategies',
+        title: 'Select 1–3 named strategies per barrier',
+        subtitle: 'Name the specific strategy — not just the cluster. "Identify and prepare champions" is a strategy. "Develop stakeholder interrelationships" is only the cluster. Without specificity, you cannot review whether strategies were implemented.',
+        fw: 'ERIC',
+        type: 'checklist',
+        callout: {
+          type: 'eric',
+          label: 'Total strategies',
+          text: 'Using 5 to 15 strategies across all barriers is the evidence-based sweet spot. More than 15 strategies, and implementation becomes unfocused. Fewer than 5, and you are probably missing important implementation needs.'
+        },
+        items: [
+          'Barrier 1: 1–3 named strategies selected (not cluster labels)',
+          'Barrier 2: 1–3 named strategies selected',
+          'Barrier 3: 1–3 named strategies selected',
+          'Total strategies across all barriers: between 5 and 15',
+          'Each strategy listed in writing with a description of how it will be applied',
+        ]
+      },
+      {
+        id: 'eric-assign',
+        title: 'Assign ownership and deadlines',
+        subtitle: 'An ERIC strategy without a named owner and deadline is just a wish. Every selected strategy must have a specific person responsible for it, a clear deadline, and a definition of what success looks like.',
+        fw: 'ERIC',
+        type: 'decision',
+        callout: {
+          type: 'eric',
+          label: 'Review cadence',
+          text: 'ERIC strategy assignments should be reviewed at every 6-month milestone. Are the strategies still the right ones for the barriers? Have the barriers changed? Have the strategies actually been implemented?'
+        },
+        items: [
+          'Every strategy has a named person responsible',
+          'Every strategy has a specific deadline',
+          'Every strategy has a "what success looks like" statement',
+          'Strategy assignments are in writing and shared with the commissioning team',
+        ],
+        decisionLabel: 'Is every strategy assigned with a named owner and deadline?',
+        choices: [
+          { type: 'yes',  label: 'Yes — all assigned', desc: 'Continue to TZS pre-launch obligations', target: 'tzs-leadership' },
+          { type: 'no',   label: 'Not yet',            desc: 'Complete strategy assignments before continuing', target: 'eric-assign' },
+        ]
+      },
+    ]
+  },
+  {
+    id: 'tzs-prelaunch',
+    name: 'NSW TZS pre-launch obligations',
+    dot: 'dot-coral',
+    tag: 'NSW TZS',
+    steps: [
+      {
+        id: 'tzs-leadership',
+        title: 'TZS priority 1: leadership and culture',
+        subtitle: 'The lead organisation\'s CEO or executive sponsor must make a specific, named, public commitment to Towards Zero Suicides goals before Stage 1 begins.',
+        fw: 'TZS',
+        type: 'checklist',
+        callout: {
+          type: 'tzs',
+          label: 'What "specific" means',
+          text: '"We take suicide prevention seriously" is not a TZS commitment. "We commit to tracking, reviewing, and reporting our suicide prevention practices every quarter, beginning before Stage 1 opens" — that is a TZS commitment. The commitment must be in writing, named, and with a reporting structure attached.'
+        },
+        items: [
+          'CEO or executive sponsor named as TZS champion',
+          'Written public commitment made and documented in governance paper',
+          'TZS is a standing item on the syndicate meeting agenda',
+          'TZS outcomes included in quarterly reporting template to commissioners',
+          'ZSiC (Zero Suicides in Care) participation confirmed with LHD partner',
+          'Significant event review process established and documented',
+        ]
+      },
+      {
+        id: 'tzs-workforce',
+        title: 'TZS priority 2: competent workforce',
+        subtitle: 'Every worker in the prototype team — clinical, peer, administrative, and café workers — must have current suicide prevention training before the service opens.',
+        fw: 'TZS',
+        type: 'checklist',
+        callout: {
+          type: 'tzs',
+          label: 'Critical: this includes ALL staff',
+          text: 'Suicide prevention training is not a clinical-only obligation under TZS. Café workers, administrative staff, and peer workers must all have training appropriate to their role. For peer workers, training must be peer-practice-specific — not just generic clinical training.'
+        },
+        items: [
+          'All team members: safeTALK (or equivalent) completed before opening',
+          'Mental health workers and peer workers: ASIST completed before opening',
+          'Peer support workers: peer-practice-specific suicide prevention training completed',
+          'Café and administrative workers: safe messaging and help-seeking training completed',
+          'Cultural safety training for First Nations communities: sourced with ACCHO guidance',
+          'Training records maintained and available to commissioning body on request',
+          'Annual refresh dates scheduled from day one',
+        ]
+      },
+      {
+        id: 'tzs-pathways',
+        title: 'TZS priority 3: pathways to support',
+        subtitle: 'The NHH safe space should be designed in explicit partnership with existing NSW TZS-funded Safe Haven and SPOT services in the catchment — not as a duplicate.',
+        fw: 'TZS',
+        type: 'checklist',
+        callout: {
+          type: 'tzs',
+          label: 'Safe Haven locator',
+          text: 'Use the NSW Health Safe Haven locator to map all Safe Havens in your catchment before designing the safe space. There are 23 Safe Havens across NSW. Where one exists nearby, design a formal partnership — not a parallel service. SPOT services provide outreach that complements the prototype team\'s community-based approach.'
+        },
+        items: [
+          'NSW Health Safe Haven locator used — all Safe Havens in catchment identified',
+          'Safe Haven partnership protocol established (if Safe Haven exists in catchment)',
+          'SPOT referral and warm handover pathway established',
+          'Safe Haven design principles applied to NHH safe space design',
+          'Safe Haven peer workers invited to contribute to safe space co-design',
+          'Safe Haven and SPOT referral pathways included in consumer information',
+        ]
+      },
+      {
+        id: 'tzs-aftercare',
+        title: 'TZS priority 4: aftercare and postvention',
+        subtitle: 'Post-crisis follow-up within 24 hours of ED discharge is a core TZS aftercare standard. The warm referral agreement with the local emergency department must be in place before Stage 1 opens.',
+        fw: 'TZS',
+        type: 'checklist',
+        callout: {
+          type: 'tzs',
+          label: 'StandBy — Support After Suicide',
+          text: 'For postvention (support after a suicide death), the NSW-funded StandBy service is available statewide on 1300 727 247. The prototype team\'s postvention protocol should include a referral pathway to StandBy for community members bereaved or affected by suicide.'
+        },
+        items: [
+          'Formal warm referral agreement with local ED signed before opening',
+          '24-hour post-discharge contact protocol documented and tested',
+          'Aftercare period defined (minimum 90 days following a crisis episode)',
+          'Peer workers included in aftercare outreach (as connectors, not clinicians)',
+          'Postvention protocol documented: what happens if a community member dies by suicide?',
+          'StandBy referral pathway (1300 727 247) documented and communicated to team',
+          'Aftercare and postvention obligations specified in commissioning contract',
+        ]
+      },
+      {
+        id: 'tzs-community',
+        title: 'TZS priority 5: community resilience',
+        subtitle: 'Community gatekeeper training should be delivered through existing community networks identified in the ABCD asset map — not just as a clinical training programme.',
+        fw: 'TZS',
+        type: 'decision',
+        callout: {
+          type: 'tzs',
+          label: 'Why community delivery matters',
+          text: 'Gatekeeper training delivered through faith groups, sporting clubs, and community associations reaches people who would never attend a health service training event. The ABCD asset map tells you which associations to work through. For First Nations communities, all training must be developed and delivered with ACCHO guidance.'
+        },
+        items: [
+          'Gatekeeper training plan documented before the prototype opens',
+          'Training delivery planned through ABCD-identified community associations',
+          'Cultural adaptation confirmed for First Nations communities (with ACCHO)',
+          'Training reach will be tracked as an implementation outcome',
+          'Lived experience co-facilitators identified for training delivery',
+        ],
+        decisionLabel: 'Are all 5 NSW TZS pre-launch obligations met?',
+        choices: [
+          { type: 'yes',  label: 'All 5 met',    desc: 'Safe to open the prototype — continue to launch', target: 'launch-team' },
+          { type: 'no',   label: 'Not yet',       desc: 'Do not open the safe space until all 5 obligations are met', target: 'tzs-community' },
+        ]
+      },
+    ]
+  },
+  {
+    id: 'launch',
+    name: 'Prototype team launches',
+    dot: 'dot-purple',
+    tag: 'All frameworks',
+    steps: [
+      {
+        id: 'launch-team',
+        title: 'Team workers begin — relationship-building period',
+        subtitle: 'The prototype team does not begin clinical work on day one. There is a deliberate relationship-building period where workers are embedded in the community before formal service delivery begins.',
+        fw: 'LAUNCH',
+        type: 'checklist',
+        callout: {
+          type: 'info',
+          label: 'ABCD principle: relationships before programmes',
+          text: 'Workers attend community events, visit community spaces, and build relationships with informal community leaders before case management begins. This is not wasted time — it is the most important investment the prototype makes in its first weeks.'
+        },
+        items: [
+          'Relationship-building period formally included in the team work plan',
+          'Workers have attended community events in the catchment before opening',
+          'Workers have met and built relationships with advisory group members individually',
+          'GP champion relationships established before referral pathways open',
+          'Safe space peer workers have connected with local Safe Haven peer workers',
+        ]
+      },
+      {
+        id: 'proctor-setup',
+        title: 'Proctor outcome tracking starts from week 1',
+        subtitle: 'All eight Proctor outcomes must be tracked from the first week of operation. Not from month 3, not when the system is set up — from week 1. Early data is the most valuable data.',
+        fw: 'PROCTOR',
+        type: 'checklist',
+        callout: {
+          type: 'info',
+          label: 'Why week 1 matters',
+          text: 'Health outcomes take months or years to emerge. Implementation outcomes — acceptability, adoption, fidelity — can be measured in the first weeks. Without week 1 baseline data, you cannot demonstrate improvement at month 6. Set up measurement systems before the prototype opens, not after.'
+        },
+        items: [
+          'Acceptability: community and GP satisfaction survey process in place',
+          'Adoption: referral tracking system live (referral source, date, presenting need)',
+          'Appropriateness: qualitative feedback process established (advisory group)',
+          'Feasibility: caseload and model component delivery tracking in place',
+          'Fidelity: fidelity checklist documented and first review scheduled at month 3',
+          'Implementation cost: full overhead cost tracking begun (not just service delivery)',
+          'Penetration: denominator estimate (eligible population) documented',
+          'Sustainability: first funding review date set before Stage 1 ends',
+        ]
+      },
+    ]
+  },
+  {
+    id: 'monthly-check',
+    name: 'Monthly Proctor check',
+    dot: 'dot-purple',
+    tag: 'Proctor',
+    steps: [
+      {
+        id: 'proctor-community',
+        title: 'Community and workforce outcomes — monthly check',
+        subtitle: 'Check the first three Proctor outcomes every month. These are your earliest warning signals — available within the first weeks of operation.',
+        fw: 'PROCTOR',
+        type: 'checklist',
+        callout: {
+          type: 'info',
+          label: 'Targets at month 3',
+          text: 'Acceptability: 80%+ of community members rating the service as acceptable. Adoption: 5+ active referral sources. Appropriateness: mismatch rate below 10% (fewer than 1 in 10 referrals where the team cannot address the presenting need).'
+        },
+        items: [
+          'Acceptability: satisfaction ratings collected from community members this month',
+          'Acceptability: GP practice satisfaction checked this month',
+          'Adoption: new referral sources counted this month',
+          'Adoption: referral trend direction confirmed (stable, growing, or declining?)',
+          'Appropriateness: mismatch rate calculated from case records',
+          'Any outcome below threshold? → note which one and skip to decision',
+        ]
+      },
+      {
+        id: 'proctor-org',
+        title: 'Organisation outcomes — monthly check',
+        subtitle: 'Feasibility and fidelity are the two outcomes that most directly tell you whether the model is being implemented as designed.',
+        fw: 'PROCTOR',
+        type: 'checklist',
+        callout: {
+          type: 'info',
+          label: 'Fidelity threshold',
+          text: 'If fidelity is below 60% on any core component at month 3, treat this as a critical implementation signal. Use ERIC to identify and address the root cause — do not wait for the 6-month review.'
+        },
+        items: [
+          'Feasibility: caseload vs planned caseload calculated',
+          'Feasibility: all model components — which are being delivered and which are not?',
+          'Fidelity: fidelity checklist reviewed against actual practice',
+          'Fidelity: case file spot-check completed (do notes reflect the model approach?)',
+          'Any core component below 60% fidelity? → immediate action required',
+        ]
+      },
+      {
+        id: 'proctor-decision',
+        title: 'Any Proctor outcome below threshold this month?',
+        subtitle: 'If any Proctor outcome is below its threshold, this triggers an ERIC strategy review — not a crisis, but a deliberate response. Use the warning signal to identify what needs to change.',
+        fw: 'DECISION',
+        type: 'decision',
+        callout: {
+          type: 'warn',
+          label: 'What "below threshold" means',
+          text: 'A single month below threshold is a signal, not a verdict. Two or more consecutive months below threshold on the same outcome is a clear implementation problem requiring an ERIC strategy adjustment — bring to the next commissioning review immediately.'
+        },
+        decisionLabel: 'Is any Proctor outcome below its threshold this month?',
+        choices: [
+          { type: 'yes',  label: 'Yes — warning signal',  desc: 'Adjust ERIC strategies for the affected outcome, then continue monitoring', target: 'proctor-community' },
+          { type: 'next', label: 'No — all on track',     desc: 'Continue to next monthly check or proceed to 6-month milestone review', target: 'milestone-review' },
+        ]
+      },
+    ]
+  },
+  {
+    id: 'milestone',
+    name: '6-month milestone review',
+    dot: 'dot-amber',
+    tag: 'All frameworks',
+    steps: [
+      {
+        id: 'milestone-review',
+        title: '6-month milestone — all five frameworks reviewed',
+        subtitle: 'At 6 months, you run a structured review across all five frameworks. This is not a status update — it is a decision-quality evidence review that should take at least half a day to do properly.',
+        fw: 'MILE',
+        type: 'checklist',
+        callout: {
+          type: 'amber',
+          label: 'Evidence quality standard',
+          text: 'The 6-month review produces a written report covering all five frameworks. If you cannot produce this report with data, your measurement systems are incomplete. That itself is a finding — and the action is to fix the measurement gaps before the 12-month review.'
+        },
+        items: [
+          'ABCD: community asset map updated — has the asset base grown?',
+          'ABCD: advisory group has exercised real influence on at least one decision',
+          'ABCD: peer workers are performing primary team roles (not supplementary ones)',
+          'CFIR: all 5 domains re-rated — has readiness improved since launch?',
+          'CFIR: any domain still below 3? Written action plan updated.',
+          'ERIC: strategy review — which strategies worked? Which did not?',
+          'ERIC: strategy list updated for the next 6 months based on evidence',
+          'Proctor: all 8 outcomes reviewed with data for months 1–6',
+          'Proctor: trend analysis — are outcomes improving, stable, or declining?',
+          'NSW TZS: significant event review complete and shared with commissioning body',
+          'NSW TZS: training refresh status confirmed for all staff',
+          'NSW TZS: aftercare pathway reviewed — 24-hour contact rate confirmed',
+          '6-month review report written and submitted to commissioning body',
+        ]
+      },
+    ]
+  },
+  {
+    id: 'scale-decision',
+    name: 'Scale / Pivot / Close decision',
+    dot: 'dot-amber',
+    tag: 'Decision',
+    steps: [
+      {
+        id: 'spc-evidence',
+        title: 'Gather evidence for the Scale / Pivot / Close decision',
+        subtitle: 'At 12 to 24 months, you make the most important commissioning decision of Stage 1. This decision must be made with evidence from all five frameworks — not intuition, not relationship loyalty, not sunk cost.',
+        fw: 'DECISION',
+        type: 'checklist',
+        callout: {
+          type: 'amber',
+          label: 'The community advisory group\'s role',
+          text: 'The community advisory group must be consulted on the Scale/Pivot/Close decision before it is made — not informed of it afterwards. This was agreed in the governance structure at Stage 1 launch. Their input is evidence, not a veto.'
+        },
+        items: [
+          'CFIR: all 5 domains rated at 12 months — what do they show?',
+          'ERIC: strategy effectiveness review — what worked and at what cost?',
+          'Proctor: all 8 outcomes at 12 months — are they above threshold?',
+          'Proctor: trend direction for each outcome (improving, stable, declining)',
+          'NSW TZS: zero adverse events? Any outstanding obligations?',
+          'ABCD: is community ownership genuine? Has the asset base grown?',
+          'Community advisory group consulted and input documented',
+          'Funding context: is Stage 2 funding viable if the decision is to scale?',
+          'Written evidence summary prepared for commissioning decision meeting',
+        ]
+      },
+      {
+        id: 'spc-decision',
+        title: 'Scale, Pivot, or Close?',
+        subtitle: 'Based on the evidence reviewed across all five frameworks, make the formal commissioning decision. Each pathway has specific next steps.',
+        fw: 'DECISION',
+        type: 'decision',
+        callout: {
+          type: 'amber',
+          label: 'Decision criteria',
+          text: 'Scale: most Proctor outcomes above threshold, CFIR domains improving, community ownership real, TZS obligations current, and Stage 2 funding viable. Pivot: model shows promise but core components need adjustment — use CFIR diagnosis to identify what to change. Close: evidence does not support continuation — close responsibly and share learnings.'
+        },
+        decisionLabel: 'What does the evidence support?',
+        choices: [
+          { type: 'scale', label: 'Scale to Stage 2',    desc: 'Prototype has demonstrated results — begin Team of Teams preparation', target: 'stage2-prep' },
+          { type: 'pivot', label: 'Pivot — adjust model', desc: 'Use CFIR diagnosis to identify what to change, then retest', target: 'cfir-check' },
+          { type: 'close', label: 'Close responsibly',   desc: 'Close with community care, share learnings, document for sector', target: 'close-responsibly' },
+        ]
+      },
+    ]
+  },
+  {
+    id: 'stage2',
+    name: 'Stage 2 readiness (if scaling)',
+    dot: 'dot-green',
+    tag: 'CFIR · ERIC',
+    steps: [
+      {
+        id: 'stage2-prep',
+        title: 'Stage 2 readiness — Team of Teams preparation',
+        subtitle: 'If you are scaling to Stage 2, two things must happen before the Team of Teams begins: a second CFIR readiness check across both prototype teams, and an updated ERIC strategy set that reflects cross-team priorities.',
+        fw: 'CFIR',
+        type: 'checklist',
+        callout: {
+          type: 'info',
+          label: 'Stage 2 ERIC shift',
+          text: 'At Stage 2, the dominant ERIC clusters shift. Cluster 4 (stakeholder interrelationships) remains central, but Cluster 9 (change infrastructure) begins to grow in importance as you plan the hub facility. Financial strategies (Cluster 7) become critical for hub business case development.'
+        },
+        items: [
+          'CFIR readiness check completed for both prototype teams (not just one)',
+          'All CFIR domains rated at 3 or above across both teams',
+          'Any domain below 3: action plan written and implemented before Stage 2 begins',
+          'ERIC strategy list updated for cross-team priorities',
+          'Clusters 4, 7, and 9 represented in updated strategy selection',
+          'Hub planning group formed (community, partners, teams, council)',
+          'Stage 2 evaluation framework agreed before Team of Teams begins',
+          'NSW TZS obligations reviewed and extended to the second team',
+        ]
+      },
+      {
+        id: 'close-responsibly',
+        title: 'Close the prototype responsibly',
+        subtitle: 'A decision to close is not a failure. It is an evidence-based decision that protects the community from a service that is not working. Closing responsibly means caring for the community through the transition and sharing your learnings with the sector.',
+        fw: 'DECISION',
+        type: 'checklist',
+        callout: {
+          type: 'red',
+          label: 'Community first',
+          text: 'Every community member currently engaged with the prototype team must have a clear, warm transition to another service before the prototype closes. There must be no gap in care. The community advisory group must be involved in designing the transition — not just informed of it.'
+        },
+        items: [
+          'Community advisory group informed and involved in transition planning',
+          'All current community members offered warm referral to an alternative service',
+          'TZS aftercare and safety planning obligations discharged for all at-risk individuals',
+          'Peer workers supported — career pathway and reference letters provided',
+          'Full learning document written (what worked, what did not, and why)',
+          'Learning shared with PHN, LHD, and sector partners',
+          'Commissioning body notified in writing with evidence summary',
+          'Community notified with care and respect — no sudden closure',
+        ]
+      },
+    ]
+  },
+];
+
+/* ══════════════════════════════════════════════
+   STATE
+══════════════════════════════════════════════ */
+
+let flat = [];
+PHASES.forEach(ph => ph.steps.forEach(s => flat.push({ ...s, phaseId: ph.id, phaseName: ph.name })));
+let current = 0;
+let notes = {};
+let checked = {};
+let decisions = {};
+let ratings = {};
+
+function loadState() {
+  try {
+    const s = localStorage.getItem('nhh_tool_state');
+    if (s) {
+      const d = JSON.parse(s);
+      current = d.current || 0;
+      notes = d.notes || {};
+      checked = d.checked || {};
+      decisions = d.decisions || {};
+      ratings = d.ratings || {};
+    }
+  } catch(e) {}
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('nhh_tool_state', JSON.stringify({ current, notes, checked, decisions, ratings }));
+  } catch(e) {}
+}
+
+function resetTool() {
+  if (!confirm('Reset all progress? Your notes and checklist responses will be lost.')) return;
+  current = 0; notes = {}; checked = {}; decisions = {}; ratings = {};
+  localStorage.removeItem('nhh_tool_state');
+  render();
+}
+
+/* ══════════════════════════════════════════════
+   NAVIGATION
+══════════════════════════════════════════════ */
+
+function goTo(idx) {
+  if (idx < 0) idx = 0;
+  if (idx >= flat.length) { showSummary(); return; }
+  current = idx;
+  saveState();
+  render();
+  document.getElementById('main').scrollTop = 0;
+}
+
+function goToById(id) {
+  const idx = flat.findIndex(s => s.id === id);
+  if (idx >= 0) goTo(idx);
+}
+
+/* ══════════════════════════════════════════════
+   RENDER
+══════════════════════════════════════════════ */
+
+const FW_CLASS = {
+  ABCD: 'fw-teal', CFIR: 'fw-teal', ERIC: 'fw-eric', PROCTOR: 'fw-proctor',
+  TZS: 'fw-tzs', LAUNCH: 'fw-purple', DECISION: 'fw-amber', MILE: 'fw-amber'
+};
+
+function render() {
+  renderSidebar();
+  renderStep();
+  renderProgress();
+}
+
+function renderProgress() {
+  const pct = Math.round((current / (flat.length - 1)) * 100);
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `Step ${current + 1} of ${flat.length}`;
+}
+
+function renderSidebar() {
+  const sb = document.getElementById('sidebar');
+  let html = '<div class="sidebar-heading">Phases</div>';
+  PHASES.forEach((ph, pi) => {
+    const phStepIds = ph.steps.map(s => s.id);
+    const currentStepId = flat[current]?.id;
+    const isActive = phStepIds.includes(currentStepId);
+    const firstIdx = flat.findIndex(s => s.id === ph.steps[0].id);
+    const isCompleted = flat.findIndex(s => s.id === currentStepId) > flat.findIndex(s => s.id === ph.steps[ph.steps.length-1].id);
+    html += `
+      <div class="phase-item ${isActive ? 'active' : ''} ${isCompleted ? 'completed' : ''}"
+           onclick="goTo(${firstIdx})">
+        <div class="phase-dot ${isCompleted ? 'completed' : ph.dot}">${isCompleted ? '✓' : pi + 1}</div>
+        <div class="phase-info">
+          <div class="phase-name">${ph.name}</div>
+          <div class="phase-tag">${ph.tag}</div>
+        </div>
+      </div>`;
+  });
+  sb.innerHTML = html;
+}
+
+function renderStep() {
+  const step = flat[current];
+  if (!step) { showSummary(); return; }
+  const fw = FW[step.fw] || FW.MILE;
+  const phaseIdx = PHASES.findIndex(p => p.id === step.phaseId);
+  const stepNum = `Phase ${phaseIdx + 1} · Step ${PHASES[phaseIdx].steps.findIndex(s => s.id === step.id) + 1} of ${PHASES[phaseIdx].steps.length}`;
+
+  let html = `
+    <div style="margin-bottom:4px">
+      <span class="fw-badge" style="background:${fw.badgeBg};color:${fw.badgeText}">${fw.label}</span>
+    </div>
+    <div class="step-card ${FW_CLASS[step.fw] || 'fw-teal'}">
+      <div class="step-number">${stepNum}</div>
+      <h1 class="step-title">${step.title}</h1>
+      <p class="step-subtitle">${step.subtitle}</p>`;
+
+  if (step.callout) {
+    html += `
+      <div class="callout callout-${step.callout.type}">
+        <div class="callout-label" style="color:${fw.color}">${step.callout.label}</div>
+        <p>${step.callout.text}</p>
+      </div>`;
+  }
+
+  // CFIR domain ratings
+  if (step.domains) {
+    html += `<div style="margin-bottom:20px">
+      <div class="callout-label" style="color:${fw.color};margin-bottom:10px">Rate each domain: 1 = not ready → 5 = fully ready</div>`;
+    step.domains.forEach(d => {
+      const key = step.id + '_' + d.label;
+      const val = ratings[key] || 3;
+      html += `
+        <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--grey)">
+          <div style="flex:1">
+            <div style="font-size:14px;font-weight:500;color:var(--denim)">${d.label}</div>
+            <div style="font-size:12px;color:#6B849A">${d.desc}</div>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center">
+            ${[1,2,3,4,5].map(n => `
+              <button onclick="setRating('${key}', ${n})"
+                style="width:30px;height:30px;border-radius:50%;border:2px solid;cursor:pointer;font-size:13px;font-weight:600;transition:all 0.15s;
+                       background:${val===n ? fw.color : 'white'};
+                       border-color:${val===n ? fw.color : 'var(--grey)'};
+                       color:${val===n ? 'white' : '#6B849A'}">${n}</button>
+            `).join('')}
+          </div>
+        </div>`;
+    });
+    html += '</div>';
+  }
+
+  // Checklist items
+  if (step.items) {
+    html += '<ul class="checklist">';
+    step.items.forEach((item, i) => {
+      const key = step.id + '_' + i;
+      const isChecked = !!checked[key];
+      html += `
+        <li class="check-item ${isChecked ? 'checked' : ''}" onclick="toggleCheck('${key}')">
+          <div class="check-box"></div>
+          <span class="check-label">${item}</span>
+        </li>`;
+    });
+    html += '</ul>';
+  }
+
+  // Notes
+  html += `
+    <div class="notes-wrap">
+      <label class="notes-label">Your notes for this step</label>
+      <textarea class="notes-field" placeholder="Record what you observed, what was decided, any barriers or concerns…"
+        onchange="saveNote('${step.id}', this.value)">${notes[step.id] || ''}</textarea>
+    </div>`;
+
+  // Decision choices
+  if (step.type === 'decision') {
+    html += `<div style="font-size:14px;font-weight:600;color:var(--denim);margin-bottom:12px">${step.decisionLabel || 'What is the outcome?'}</div>`;
+    const cols = step.choices.length === 3 ? 'three' : step.choices.length === 1 ? 'one' : 'two';
+    html += `<div class="decision-grid ${cols}">`;
+    step.choices.forEach(c => {
+      html += `
+        <button class="decision-btn ${c.type}" onclick="makeDecision('${step.id}', '${c.type}', '${c.target}')">
+          <span class="decision-btn-label">${c.label}</span>
+          <span class="decision-btn-desc">${c.desc}</span>
+        </button>`;
+    });
+    html += '</div>';
+  }
+
+  html += '</div>';
+
+  // Navigation
+  html += `<div class="nav-strip">`;
+  if (current > 0) {
+    html += `<button class="btn-back" onclick="goTo(${current - 1})">← Back</button>`;
+  }
+
+  if (step.type !== 'decision') {
+    const nextLabel = current === flat.length - 1 ? 'View summary →' : 'Continue →';
+    html += `<button class="btn-continue" onclick="goTo(${current + 1})">${nextLabel}</button>`;
+  }
+
+  html += '</div>';
+
+  document.getElementById('main').innerHTML = html;
+}
+
+/* ══════════════════════════════════════════════
+   INTERACTIONS
+══════════════════════════════════════════════ */
+
+function toggleCheck(key) {
+  checked[key] = !checked[key];
+  saveState();
+  render();
+}
+
+function setRating(key, val) {
+  ratings[key] = val;
+  saveState();
+  render();
+}
+
+function saveNote(id, val) {
+  notes[id] = val;
+  saveState();
+}
+
+function makeDecision(stepId, type, target) {
+  decisions[stepId] = { type, target };
+  saveState();
+  if (type === 'close') {
+    goToById('close-responsibly');
+  } else if (type === 'scale') {
+    goToById('stage2-prep');
+  } else if (type === 'pivot') {
+    goToById('cfir-check');
+  } else {
+    goToById(target);
+  }
+}
+
+/* ══════════════════════════════════════════════
+   SUMMARY
+══════════════════════════════════════════════ */
+
+function showSummary() {
+  const main = document.getElementById('main');
+
+  const decisionLabels = {
+    yes: { cls: 'outcome-ok',    icon: '✓', text: 'Passed' },
+    no:  { cls: 'outcome-close', icon: '✗', text: 'Action needed' },
+    scale: { cls: 'outcome-scale', icon: '↑', text: 'Scale to Stage 2' },
+    pivot: { cls: 'outcome-pivot', icon: '↻', text: 'Pivot — adjust model' },
+    close: { cls: 'outcome-close', icon: '✗', text: 'Close responsibly' },
+    next: { cls: 'outcome-ok',   icon: '✓', text: 'On track' },
+  };
+
+  let html = `
+    <div class="step-card fw-teal" style="border-top-color:var(--denim)">
+      <h1 class="step-title" style="font-size:22px">Commissioner Implementation Summary</h1>
+      <p class="step-subtitle">A record of your decisions, notes, and checklist responses across all five frameworks.</p>
+      <div class="callout callout-info">
+        <div class="callout-label" style="color:var(--cobalt)">Use this for your commissioning file</div>
+        <p>This summary can be printed and included in your commissioning records. It documents the evidence basis for your Stage 1 decisions. Use the Print button in the header.</p>
+      </div>
+    </div>`;
+
+  PHASES.forEach(ph => {
+    html += `<div class="step-card" style="border-top-color:var(--grey);padding:24px 28px">
+      <h2 style="font-family:'DM Serif Display',serif;font-size:18px;color:var(--denim);margin-bottom:16px">${ph.name}</h2>`;
+
+    ph.steps.forEach(s => {
+      const note = notes[s.id];
+      const decision = decisions[s.id];
+      const stepChecked = s.items ? s.items.filter((_, i) => checked[s.id + '_' + i]).length : null;
+      const total = s.items ? s.items.length : null;
+
+      html += `<div class="summary-section">
+        <h3>${s.title}</h3>`;
+
+      if (total !== null) {
+        const pct = Math.round((stepChecked / total) * 100);
+        const barColor = pct === 100 ? 'var(--sage)' : pct > 50 ? 'var(--citrus)' : 'var(--coral-d)';
+        html += `<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+          <div style="flex:1;height:6px;background:var(--grey);border-radius:3px;overflow:hidden">
+            <div style="width:${pct}%;height:100%;background:${barColor};border-radius:3px"></div>
+          </div>
+          <span style="font-size:13px;color:var(--grey-d)">${stepChecked}/${total} items</span>
+        </div>`;
+      }
+
+      if (decision) {
+        const d = decisionLabels[decision.type] || {};
+        html += `<div style="margin-bottom:10px">
+          <span class="summary-outcome ${d.cls}">${d.icon} ${d.text}</span>
+        </div>`;
+      }
+
+      if (note && note.trim()) {
+        html += `<div style="background:var(--off);border-radius:6px;padding:12px 14px;font-size:14px;color:var(--denim);line-height:1.6">
+          <span style="font-size:11px;font-weight:600;letter-spacing:0.5px;text-transform:uppercase;color:var(--grey-d);display:block;margin-bottom:6px">Your notes</span>
+          ${note.replace(/\n/g, '<br>')}
+        </div>`;
+      }
+
+      html += '</div>';
+    });
+
+    html += '</div>';
+  });
+
+  html += `<div class="nav-strip">
+    <button class="btn-back" onclick="goTo(${current})">← Back to tool</button>
+    <button class="btn-continue" onclick="window.print()">Print summary</button>
+  </div>`;
+
+  main.innerHTML = html;
+  main.scrollTop = 0;
+}
+
+/* ══════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════ */
+
+loadState();
+render();
+</script>
+</body>
+</html>
